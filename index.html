@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Termogradnje inženiring d.o.o. — Natančnost v izvedbi</title>
+<meta name="description" content="Termogradnje inženiring d.o.o. — celovite inženirske storitve za visokotemperaturne industrijske rešitve. Vgradnja ognjevzdržnih in izolacijskih materialov v industrijske peči.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* Layout: the page is one continuous shot — a camera flies down a rotary kiln while
+     each section is a pinned "scene" whose animation is scrubbed by the scroll bar. */
+  :root{
+    --ink:#1b2430;
+    --ink-soft:#4a5568;
+    --ink-faint:#8b96a5;
+    --bg:#ffffff;
+    --bg-soft:#f5f7fa;
+    --bg-deep:#131a24;
+    --bg-deep2:#1c2734;
+    --accent:#e05b1f;
+    --accent-dark:#b8460f;
+    --accent-soft:#fdeee4;
+    --accent-hot:#f0895a;
+    --mist:#b9c3cf;
+    --mist-2:#dfe5ec;
+    --line:#e3e8ef;
+    --line-dark:rgba(255,255,255,.14);
+    --night:#0c1118;
+    --max:1240px;
+    --stage:100vh;
+    --f-display:"Big Shoulders Display","Arial Narrow","Segoe UI",sans-serif;
+    --f-body:"Archivo","Segoe UI","Helvetica Neue",Arial,sans-serif;
+    --f-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+    --ease:cubic-bezier(.2,.8,.2,1);
+    --v:0;
+    --ph1:url(slike/web/1.jpg);
+    --ph2:url(slike/web/2.jpg);
+    --ph3:url(slike/web/3.jpg);
+    --phf:url(slike/web/4.jpg);
+    --pt1:url(slike/web/1.jpg);
+    --pt2:url(slike/web/2.jpg);
+    --pt3:url(slike/web/3.jpg);
+    --pt4:url(slike/web/4.jpg);
+    --pt5:url(slike/web/1.jpg);
+    --pt6:url(slike/web/2.jpg);
+    color-scheme:dark;
+  }
+  @supports (height:100svh){:root{--stage:100svh}}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{background:var(--night)}
+  body{font-family:var(--f-body);color:#fff;background:var(--night);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:inherit;text-decoration:none}
+  img{max-width:100%}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  ::selection{background:var(--accent);color:#fff}
+  .wrap{max-width:var(--max);margin:0 auto;padding-inline:24px;width:100%}
+  .kicker{display:inline-flex;align-items:center;gap:12px;font-family:var(--f-mono);font-size:.74rem;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:var(--accent-hot);margin-bottom:16px}
+  .kicker::before{content:"";width:28px;height:1px;background:currentColor}
+  .disp{font-family:var(--f-display);font-weight:900;text-transform:uppercase;line-height:.9;letter-spacing:.005em;text-wrap:balance}
+  .lead{color:var(--mist);max-width:600px;font-size:1.06rem}
+  /* chromatic split that grows with scroll speed */
+  .rgb{text-shadow:calc(var(--v) * 1px) 0 rgba(224,91,31,.75),calc(var(--v) * -1px) 0 rgba(110,170,255,.45)}
+
+  /* ---------- scene engine ---------- */
+  .scene{position:relative}
+  .stage{position:sticky;top:0;height:var(--stage);overflow:hidden;display:flex;align-items:center}
+  [data-scene]{scroll-margin-top:0}
+
+  /* ---------- global: kiln canvas, grain, HUD ---------- */
+  #kiln{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
+  .content{position:relative;z-index:1}
+  .grain{position:fixed;inset:-50%;z-index:90;pointer-events:none;opacity:.05;background-image:var(--noise);background-size:180px;animation:grain .9s steps(6) infinite}
+  @keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-4%,3%)}40%{transform:translate(3%,-2%)}60%{transform:translate(-2%,-4%)}80%{transform:translate(4%,2%)}100%{transform:translate(0,0)}}
+  .bars::before,.bars::after{content:"";position:fixed;left:0;right:0;height:calc(var(--lb,0) * 9vh);background:#000;z-index:80;pointer-events:none}
+  .bars::before{top:0}.bars::after{bottom:0}
+  .hud{position:fixed;left:0;right:0;bottom:0;z-index:70;pointer-events:none;padding-bottom:env(safe-area-inset-bottom,0px)}
+  .hud-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 24px;font-family:var(--f-mono);font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(223,229,236,.7);mix-blend-mode:difference}
+  .hud-row b{color:#fff;font-weight:500}
+  .hud-bar{height:2px;background:rgba(255,255,255,.08)}
+  .hud-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent-dark),var(--accent),#ffc9a0);transform-origin:left;transform:scaleX(var(--gp,0));box-shadow:0 0 12px var(--accent)}
+
+  /* ---------- intro ---------- */
+  #intro{position:fixed;inset:0;z-index:100;display:grid;place-items:center;cursor:pointer}
+  #intro .bar{position:absolute;left:0;right:0;height:50.5%;background:#07090d;transition:transform 1.1s cubic-bezier(.77,0,.18,1)}
+  #intro .bar.t{top:0}#intro .bar.b{bottom:0}
+  #intro.open .bar.t{transform:translateY(-100%)}#intro.open .bar.b{transform:translateY(100%)}
+  .intro-core{position:relative;z-index:2;display:grid;justify-items:center;gap:22px;transition:opacity .4s}
+  #intro.open .intro-core{opacity:0}
+  .intro-core img{height:40px;filter:brightness(0) invert(1)}
+  .intro-temp{font-family:var(--f-display);font-weight:900;font-size:clamp(4rem,14vw,9rem);line-height:.85;font-variant-numeric:tabular-nums}
+  .intro-temp small{font-size:.35em;color:var(--accent);vertical-align:top}
+  .intro-line{width:min(360px,70vw);height:2px;background:rgba(255,255,255,.12);position:relative;overflow:hidden}
+  .intro-line i{position:absolute;inset:0;background:linear-gradient(90deg,var(--accent-dark),var(--accent),#ffd2a8);transform-origin:left;transform:scaleX(var(--p,0));box-shadow:0 0 18px var(--accent)}
+  .intro-cap{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.3em;text-transform:uppercase;color:var(--ink-faint)}
+
+  /* ---------- nav ---------- */
+  header{position:fixed;top:0;left:0;right:0;z-index:75;padding-top:env(safe-area-inset-top,0px);transition:background .4s,border-color .4s;border-bottom:1px solid transparent}
+  header.scrolled{background:rgba(12,17,24,.85);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-color:var(--line-dark)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:72px;gap:20px}
+  .logo-img{height:30px;width:auto;display:block;filter:brightness(0) invert(1)}
+  nav.menu{display:flex;gap:28px;font-size:.88rem;font-weight:600;color:var(--mist-2)}
+  nav.menu a{position:relative;padding:6px 0}
+  nav.menu a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--accent);transform:scaleX(0);transform-origin:right;transition:transform .35s var(--ease)}
+  nav.menu a:hover::after{transform:scaleX(1);transform-origin:left}
+  .btn{position:relative;overflow:hidden;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:14px 26px;font-family:var(--f-body);font-weight:700;font-size:.92rem;transition:transform .3s var(--ease),background .3s,border-color .3s,box-shadow .3s;cursor:pointer;border:0;color:#fff}
+  .btn-primary{background:var(--accent);box-shadow:0 8px 28px rgba(224,91,31,.4)}
+  .btn-primary::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 30%,rgba(255,220,190,.55) 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s var(--ease)}
+  .btn-primary:hover{background:var(--accent-dark);transform:translateY(-2px)}
+  .btn-primary:hover::before{transform:translateX(120%)}
+  .btn-ghost{border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.04)}
+  .btn-ghost:hover{background:rgba(255,255,255,.12);border-color:#fff}
+  .nav .btn{padding:10px 20px}
+  .nav-toggle{display:none;flex-direction:column;justify-content:center;gap:5px;width:44px;height:44px;padding:10px;background:none;border:0;cursor:pointer}
+  .nav-toggle span{display:block;height:2px;background:#fff;transition:.25s}
+  .nav-toggle.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+  .nav-toggle.open span:nth-child(2){opacity:0}
+  .nav-toggle.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+  .mobile-menu{display:none;position:absolute;top:100%;left:0;right:0;background:rgba(12,17,24,.97);border-bottom:1px solid var(--line-dark)}
+  .mobile-menu.open{display:block}
+  .mobile-menu a{display:block;padding:16px 24px;font-weight:600;color:var(--mist-2);border-top:1px solid var(--line-dark)}
+  .mobile-menu .mm-cta{background:var(--accent);color:#fff;text-align:center}
+  .link-cta{position:relative;display:inline-flex;align-items:center;gap:12px;padding:14px 26px;border:1px solid rgba(255,255,255,.3);font-weight:700;font-size:.92rem;overflow:hidden;isolation:isolate;transition:.3s var(--ease);pointer-events:auto}
+  .link-cta::before{content:"";position:absolute;inset:0;background:var(--accent);transform:scaleX(0);transform-origin:right;transition:transform .5s var(--ease);z-index:-1}
+  .link-cta:hover{border-color:var(--accent);color:#fff}
+  .link-cta:hover::before{transform:scaleX(1);transform-origin:left}
+  .light .link-cta{border-color:var(--line);color:var(--ink)}
+  .light .link-cta:hover{color:#fff}
+
+  /* graded photos: duotone into brand colours */
+  .ph{position:absolute;inset:0;overflow:hidden;isolation:isolate}
+  .ph::before{content:"";position:absolute;inset:0;background:var(--img) center/cover no-repeat;filter:grayscale(1) contrast(1.2) brightness(.78);transform:scale(var(--zs,1))}
+  .ph::after{content:"";position:absolute;inset:0;mix-blend-mode:color;background:linear-gradient(155deg,var(--bg-deep) 5%,var(--accent) 95%);opacity:var(--tint,1)}
+
+  /* ================= SCENE 1 · HERO ================= */
+  #top{height:360vh}
+  #top .stage{background:radial-gradient(ellipse at 50% 50%,rgba(12,17,24,0) 0%,rgba(12,17,24,.55) 75%)}
+  .h-slide{position:absolute;inset:0;display:flex;align-items:center;padding-top:40px}
+  .h-copy{max-width:980px}
+  .h-slide h1{font-size:clamp(2.6rem,9vw,8.4rem);margin-bottom:24px}
+  .hw{display:inline-block;white-space:nowrap}
+  .hc{display:inline-block;will-change:transform,opacity}
+  .h-slide h1 em{font-style:normal}
+  .h-slide h1 em .hc{background:linear-gradient(180deg,#ffd9b8 0%,var(--accent-hot) 35%,var(--accent) 70%,var(--accent-dark) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .h-slide p{color:var(--mist);font-size:1.1rem;max-width:540px;margin-bottom:32px}
+  .h-ctas{display:flex;gap:14px;flex-wrap:wrap}
+  .h-fade{will-change:transform,opacity}
+  .h-meta{position:absolute;left:0;right:0;bottom:64px;z-index:3}
+  .h-meta .wrap{display:flex;align-items:center;gap:18px;font-family:var(--f-mono);font-size:.7rem;letter-spacing:.2em;color:var(--mist)}
+  .h-meta .seg{width:56px;height:3px;background:rgba(255,255,255,.2);position:relative;overflow:hidden}
+  .h-meta .seg i{position:absolute;inset:0;background:var(--accent);transform-origin:left;transform:scaleX(0)}
+  .h-meta .hint{margin-left:auto;display:flex;align-items:center;gap:10px}
+  .h-meta .hint::after{content:"";width:1px;height:34px;background:linear-gradient(var(--accent),transparent);animation:drip 1.6s var(--ease) infinite}
+  @keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+  .coords{position:absolute;top:96px;right:24px;font-family:var(--f-mono);font-size:.66rem;letter-spacing:.18em;color:rgba(223,229,236,.55);display:flex;align-items:center;gap:10px}
+  .coords .rec{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent);animation:blink 1.4s steps(2) infinite}
+  @keyframes blink{50%{opacity:.15}}
+
+  /* ================= SCENE 2 · STATS ================= */
+  #stats{height:280vh}
+  #stats .stage{background:rgba(12,17,24,.78)}
+  .st-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0;width:100%}
+  .st{position:relative;text-align:center;padding:24px 8px;border-left:1px solid var(--line-dark);will-change:transform,opacity,filter}
+  .st:first-child{border-left:0}
+  .st b{display:block;white-space:nowrap;font-family:var(--f-display);font-weight:900;font-size:clamp(3.4rem,9vw,8.5rem);line-height:.9;color:var(--accent);font-variant-numeric:tabular-nums;text-shadow:0 0 50px rgba(224,91,31,.35)}
+  .st span{display:block;margin-top:12px;font-family:var(--f-mono);font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--mist)}
+  .st .ring{position:absolute;left:50%;top:40%;width:40px;height:40px;margin:-20px;border:2px solid var(--accent);border-radius:50%;opacity:0;pointer-events:none}
+  .st.hit .ring{animation:ring .9s var(--ease) forwards}
+  @keyframes ring{0%{opacity:.9;transform:scale(.5)}100%{opacity:0;transform:scale(9)}}
+  .flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(224,91,31,.35),transparent 60%);opacity:0;pointer-events:none}
+
+  /* ================= SCENE 3 · SERVICES (horizontal coverflow) ================= */
+  #storitve .stage{background:linear-gradient(180deg,rgba(12,17,24,.88),rgba(19,26,36,.8));perspective:1400px}
+  .sv-track{display:flex;align-items:center;gap:4vw;padding-inline:8vw;will-change:transform;transform-style:preserve-3d}
+  .sv-intro{flex:none;width:min(560px,80vw)}
+  .sv-intro h2{font-size:clamp(2.6rem,5.6vw,5rem);margin-bottom:20px}
+  .sv-card{
+    position:relative;flex:none;width:min(560px,82vw);height:min(66vh,560px);
+    padding:40px 38px;display:flex;flex-direction:column;justify-content:flex-end;
+    background:var(--bg-deep);border:1px solid rgba(240,137,90,.22);
+    box-shadow:0 50px 90px -30px rgba(0,0,0,.8);will-change:transform,opacity;overflow:hidden;
+  }
+  .sv-card .shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(19,26,36,.97) 30%,rgba(19,26,36,.45) 100%),radial-gradient(360px 260px at 90% 0%,rgba(224,91,31,.35),transparent 65%)}
+  .sv-card .ghost{position:absolute;right:14px;top:-20px;font-family:var(--f-display);font-weight:900;font-size:14rem;line-height:1;color:transparent;-webkit-text-stroke:1.5px rgba(240,137,90,.4);will-change:transform}
+  .sv-card > .in{position:relative}
+  .sv-card h3{font-family:var(--f-display);font-weight:900;text-transform:uppercase;font-size:clamp(2.2rem,3.6vw,3.2rem);line-height:.92;margin-bottom:14px}
+  .sv-card p{color:var(--mist);font-size:.98rem;margin-bottom:20px}
+  .sv-points{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;margin-bottom:26px}
+  .sv-points li{display:flex;align-items:center;gap:10px;font-size:.88rem;font-weight:600;color:var(--mist-2)}
+  .sv-points li::before{content:"";width:7px;height:7px;flex:none;background:var(--accent);transform:rotate(45deg);box-shadow:0 0 10px var(--accent)}
+  .sv-end{flex:none;width:min(420px,70vw);display:grid;gap:22px;justify-items:start}
+  .sv-end .disp{font-size:clamp(3rem,7vw,6rem);color:transparent;-webkit-text-stroke:1.5px var(--accent-hot)}
+  .sv-count{position:absolute;left:24px;top:96px;font-family:var(--f-mono);font-size:.7rem;letter-spacing:.2em;color:var(--mist)}
+  .sv-count b{color:var(--accent-hot);font-weight:500}
+
+  /* ================= SCENE 4 · PRODUCTS (iris wipe + depth fly-in) ================= */
+  #izdelki{height:320vh}
+  #izdelki .stage{background:#fff;color:var(--ink);clip-path:circle(var(--iris,0%) at 50% 50%);perspective:1300px}
+  #izdelki .lead{color:var(--ink-soft)}
+  #izdelki .kicker{color:var(--accent)}
+  .pr-head{display:flex;align-items:end;justify-content:space-between;gap:30px;flex-wrap:wrap;margin-bottom:34px}
+  .pr-head h2{font-size:clamp(2.4rem,5.4vw,4.6rem);max-width:14ch}
+  .pr-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;transform-style:preserve-3d}
+  .pr-card{position:relative;min-height:min(44vh,400px);padding:22px 20px;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;will-change:transform,opacity;box-shadow:0 40px 70px -30px rgba(19,26,36,.6)}
+  .pr-card .fade{position:absolute;inset:0;background:linear-gradient(195deg,rgba(12,17,24,.05) 0%,rgba(12,17,24,.95) 78%)}
+  .pr-card > .in{position:relative}
+  .pr-card .ic{width:42px;height:42px;display:grid;place-items:center;border:1px solid rgba(240,137,90,.55);color:var(--accent-hot);margin-bottom:14px}
+  .pr-card .ic svg{width:22px;height:22px}
+  .pr-card h3{font-family:var(--f-display);font-weight:800;text-transform:uppercase;font-size:1.55rem;line-height:1;margin-bottom:8px}
+  .pr-card p{font-size:.84rem;color:#c7cfd9;margin-bottom:12px}
+  .pr-link{font-size:.8rem;font-weight:700;color:var(--accent-hot);display:inline-flex;align-items:center;gap:6px}
+  .pr-card:hover{--tint:.3}
+  .pr-card:hover .ph::before{filter:grayscale(.2) brightness(.7)}
+  .pr-more{margin-top:28px;text-align:center}
+
+  /* ================= SECTORS intro (normal flow) ================= */
+  .sx-intro{padding-block:140px 60px;background:linear-gradient(180deg,rgba(12,17,24,.3),rgba(12,17,24,.85))}
+  .sx-intro-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:60px;align-items:end}
+  .sx-intro h2{font-size:clamp(2.6rem,6vw,5.6rem);margin-bottom:22px}
+  .sx-card{position:relative;padding:26px;border:1px solid var(--line-dark);background:rgba(19,26,36,.7);backdrop-filter:blur(8px)}
+  .sx-card .vis{position:relative;height:170px;margin:-26px -26px 22px;display:flex;align-items:flex-end;padding:20px 24px;overflow:hidden}
+  .sx-card .vis .fade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(19,26,36,.95),rgba(19,26,36,.1))}
+  .sx-card .vis .kicker,.sx-card .vis h3{position:relative}
+  .sx-card .vis .kicker{margin-bottom:6px}
+  .sx-card h3{font-family:var(--f-display);font-weight:800;text-transform:uppercase;font-size:1.8rem;line-height:1}
+  .sx-stats{display:flex;gap:40px;margin-top:22px;padding-top:18px;border-top:1px solid var(--line-dark)}
+  .sx-stats b{display:block;font-family:var(--f-display);font-size:2.8rem;font-weight:900;color:var(--accent);line-height:1}
+  .sx-stats span{font-family:var(--f-mono);font-size:.68rem;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.14em}
+  .sx-note{margin-top:18px;font-size:.88rem;color:var(--ink-faint)}
+  .sx-note a{color:var(--accent);font-weight:700}
+  .fx{opacity:0;transform:translateY(60px);transition:opacity 1s var(--ease),transform 1.1s var(--ease)}
+  .fx.in{opacity:1;transform:none}
+
+  /* ================= SCENE 5 · SECTORS (drum) ================= */
+  #sektorji{height:640vh}
+  #sektorji .stage{background:rgba(12,17,24,.86)}
+  .dr-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:50px;align-items:center;width:100%}
+  .dr-left{position:relative;min-height:340px}
+  .dr-count{font-family:var(--f-display);font-weight:900;font-size:clamp(5rem,13vw,11rem);line-height:.8;color:transparent;-webkit-text-stroke:1.5px var(--accent);font-variant-numeric:tabular-nums;margin-bottom:26px}
+  .dr-count small{font-size:.28em;-webkit-text-stroke:0;color:var(--mist);font-family:var(--f-mono);font-weight:400;letter-spacing:.1em;vertical-align:top}
+  .dr-desc{position:relative;min-height:230px}
+  .dr-pane{position:absolute;left:0;right:0;top:0;will-change:opacity,transform}
+  .dr-pane .lead{font-size:1rem}
+  .dr-thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+  .dr-thumbs .t{position:relative;height:90px;border:1px solid var(--line-dark)}
+  .drum{position:relative;height:min(78vh,640px);perspective:1100px;overflow:hidden;
+    mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent)}
+  .drum-inner{position:absolute;left:0;right:0;top:50%;transform-style:preserve-3d}
+  .drum-row{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:22px;height:var(--rh,120px);margin-top:calc(var(--rh,120px) / -2);
+    font-family:var(--f-display);font-weight:900;text-transform:uppercase;font-size:clamp(2.1rem,5.2vw,4.8rem);line-height:.9;will-change:transform,opacity,filter;color:var(--mist-2)}
+  .drum-row i{font-style:normal;font-family:var(--f-mono);font-weight:500;font-size:.8rem;letter-spacing:.1em;color:var(--accent);flex:none;width:30px}
+  .drum-row.on{color:#fff}
+  .drum-row.on span{background:linear-gradient(180deg,#fff 0%,#ffd9b8 45%,var(--accent-hot) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .dr-foot{position:absolute;left:0;right:0;bottom:60px}
+
+  /* ================= SCENE 6 · PROCESS ================= */
+  #proces{height:340vh}
+  #proces .stage{background:var(--bg-soft);color:var(--ink);clip-path:polygon(0 var(--wipe,0%),100% 0,100% 100%,0 100%)}
+  #proces .kicker{color:var(--accent)}
+  #proces .lead{color:var(--ink-soft)}
+  #proces h2{font-size:clamp(2rem,4.2vw,3.6rem);max-width:22ch;margin-bottom:14px}
+  .ps-line{position:relative;height:2px;background:var(--line);margin:54px 0 26px}
+  .ps-line i{position:absolute;inset:0;background:linear-gradient(90deg,var(--accent-dark),var(--accent),#ffc79e);transform-origin:left;transform:scaleX(var(--L,0));box-shadow:0 0 16px rgba(224,91,31,.7)}
+  .ps-spark{position:absolute;top:-6px;left:calc(var(--L,0) * 100%);width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#ffe2c8;box-shadow:0 0 20px 6px var(--accent),0 0 60px 10px rgba(224,91,31,.5)}
+  .ps-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;perspective:1200px}
+  .ps{position:relative;padding:30px 24px;background:#fff;border:1px solid var(--line);transform-origin:top center;will-change:transform,opacity;transition:background .4s,border-color .4s,box-shadow .4s}
+  .ps .num{font-family:var(--f-display);font-size:4rem;font-weight:900;line-height:.9;margin-bottom:16px;color:transparent;-webkit-text-stroke:1.5px var(--accent);transition:color .4s,text-shadow .4s}
+  .ps h3{font-size:1.06rem;margin-bottom:8px;transition:color .4s}
+  .ps p{color:var(--ink-soft);font-size:.92rem;transition:color .4s}
+  .ps.hot{background:linear-gradient(160deg,var(--bg-deep),var(--bg-deep2));border-color:var(--bg-deep);box-shadow:0 40px 60px -25px rgba(19,26,36,.55),0 0 0 1px rgba(224,91,31,.35)}
+  .ps.hot .num{color:var(--accent);text-shadow:0 0 30px rgba(224,91,31,.6)}
+  .ps.hot h3{color:#fff}.ps.hot p{color:var(--mist)}
+  .ps-foot{margin-top:34px}
+
+  /* ================= SCENE 7 · ABOUT (window expands to full frame) ================= */
+  #onas{height:360vh}
+  #onas .stage{background:#fff}
+  .ab-img{position:absolute;inset:0;clip-path:inset(var(--it,32%) var(--il,36%) var(--it,32%) var(--il,36%));will-change:clip-path}
+  .ab-img .ph{--zs:1.35}
+  .ab-img .dim{position:absolute;inset:0;background:linear-gradient(0deg,rgba(12,17,24,.95) 10%,rgba(12,17,24,.35) 70%);opacity:var(--dim,0)}
+  .ab-title{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;pointer-events:none;color:var(--ink);padding-inline:16px;transition:color .5s}
+  .ab-title.inv{color:#fff}
+  .ab-title h2{font-size:clamp(1.6rem,6vw,6rem);max-width:18ch;overflow-wrap:anywhere}
+  .ab-title .aw{display:inline-block;will-change:transform}
+  .ab-body{position:absolute;left:0;right:0;bottom:70px}
+  .ab-top{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end;margin-bottom:34px}
+  .ab-top .lead{color:var(--mist-2)}
+  .ab-values{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;border-top:1px solid var(--line-dark);padding-top:22px}
+  .ab-values > div{will-change:transform,opacity}
+  .ab-values h3{display:flex;align-items:center;gap:10px;font-family:var(--f-display);font-weight:800;text-transform:uppercase;font-size:1.5rem;line-height:1;margin-bottom:8px}
+  .ab-values .dot{width:8px;height:8px;background:var(--accent);transform:rotate(45deg);flex:none}
+  .ab-values p{color:var(--mist);font-size:.9rem}
+  .ab-fade{will-change:transform,opacity}
+
+  /* ================= SCENE 8 · MISSION ================= */
+  #poslanstvo{height:260vh}
+  #poslanstvo .stage{background:#fff;color:var(--ink)}
+  .ms-q{font-family:var(--f-display);font-weight:900;text-transform:uppercase;font-size:clamp(2.3rem,6.4vw,6rem);line-height:.95;max-width:16ch}
+  .ms-q .mw{display:inline-block;color:#d4dae2;will-change:transform;transition:color .25s}
+  .ms-q .mw.lit{color:var(--ink)}
+  .ms-q .mw.hot{color:var(--accent)}
+  .ms-sub{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:34px}
+  .ms-sub small{display:flex;align-items:center;gap:12px;font-family:var(--f-mono);font-size:.76rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent)}
+  .ms-sub small::before{content:"";width:28px;height:1px;background:currentColor}
+
+  /* ================= SCENE 9 · REFERENCES (stacking cards) ================= */
+  #reference{height:380vh}
+  #reference .stage{background:rgba(12,17,24,.9);align-items:stretch;flex-direction:column;justify-content:center}
+  .rf-head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:26px}
+  .rf-head h2{font-size:clamp(2rem,4.4vw,3.8rem);max-width:17ch}
+  .rf-head .lead{font-size:.98rem;max-width:380px}
+  .rf-stack{position:relative;height:min(52vh,460px)}
+  .rf-card{position:absolute;inset:0;overflow:hidden;will-change:transform,filter;box-shadow:0 -30px 60px -20px rgba(0,0,0,.7);outline:1px solid rgba(255,255,255,.1);outline-offset:-1px}
+  .rf-card .fade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(12,17,24,.92) 0%,rgba(12,17,24,.3) 65%)}
+  .rf-card .body{position:absolute;left:0;bottom:0;padding:clamp(22px,4vw,48px)}
+  .rf-card .n{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.2em;color:var(--accent-hot);margin-bottom:10px;display:block}
+  .rf-card .name{font-family:var(--f-display);font-weight:900;text-transform:uppercase;font-size:clamp(2.6rem,7vw,6.4rem);line-height:.88}
+  .rf-card small{display:block;margin-top:12px;font-family:var(--f-mono);font-size:.74rem;letter-spacing:.2em;text-transform:uppercase;color:var(--mist)}
+  .rf-foot{margin-top:24px}
+
+  /* ================= CONTACT + FOOTER (normal flow) ================= */
+  #kontakt{position:relative;background:#fff;color:var(--ink);padding-block:130px 120px;clip-path:polygon(0 var(--cw,0%),100% 0,100% 100%,0 100%)}
+  #kontakt .kicker{color:var(--accent)}
+  #kontakt .lead{color:var(--ink-soft)}
+  #kontakt h2{font-size:clamp(2.4rem,5.6vw,4.8rem);max-width:16ch;margin-bottom:18px}
+  .ct-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;margin-top:50px;align-items:start}
+  .c-list{display:grid;gap:22px}
+  .c-item{display:flex;gap:18px;align-items:flex-start}
+  .c-item .icon{width:48px;height:48px;flex:none;background:var(--bg-deep);color:var(--accent-hot);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 24px -8px rgba(224,91,31,.5)}
+  .c-item .icon svg{width:22px;height:22px}
+  .c-item b{display:block;font-family:var(--f-mono);font-size:.72rem;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint)}
+  .c-item span{font-size:1.02rem;font-weight:600}
+  .c-item a:hover{color:var(--accent)}
+  .c-meta{margin-top:30px;padding-top:22px;border-top:1px solid var(--line);color:var(--ink-faint);font-size:.86rem;line-height:1.9;font-family:var(--f-mono)}
+  form.contact-form{position:relative;background:#fff;border:1px solid var(--line);padding:36px;display:grid;gap:18px;box-shadow:0 50px 90px -40px rgba(19,26,36,.45)}
+  form.contact-form::before{content:"";position:absolute;left:-1px;right:-1px;top:-1px;height:3px;background:linear-gradient(90deg,var(--accent-dark),var(--accent),#ffc79e)}
+  .contact-form label{font-size:.76rem;font-weight:500;font-family:var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft)}
+  .contact-form input,.contact-form textarea{width:100%;margin-top:8px;padding:13px 14px;border:1px solid var(--line);border-radius:0;font-family:var(--f-body);font-size:.98rem;letter-spacing:0;text-transform:none;color:var(--ink);background:var(--bg-soft);transition:.25s;color-scheme:light}
+  .contact-form input:focus,.contact-form textarea:focus{outline:none;border-color:var(--accent);background:#fff;box-shadow:0 0 0 4px rgba(224,91,31,.12)}
+  .contact-form textarea{min-height:130px;resize:vertical}
+  .form-note{font-size:.8rem;color:var(--ink-faint)}
+  footer{position:relative;background:var(--night);color:#aab5c2;padding-block:80px 70px;overflow:hidden}
+  .f-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:40px}
+  footer h4{font-family:var(--f-mono);color:#fff;font-size:.74rem;font-weight:500;letter-spacing:.22em;text-transform:uppercase;margin-bottom:18px}
+  footer ul{list-style:none;display:grid;gap:10px;font-size:.93rem}
+  footer ul a:hover{color:var(--accent)}
+  .f-mark{margin-top:60px;font-family:var(--f-display);font-weight:900;text-transform:uppercase;font-size:clamp(3.4rem,15.5vw,14rem);line-height:.8;white-space:nowrap;text-align:center;color:transparent;-webkit-text-stroke:1px rgba(240,137,90,.4);user-select:none}
+  .f-bottom{margin-top:36px;padding-top:22px;border-top:1px solid rgba(255,255,255,.1);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.82rem;color:#77828f}
+
+  /* ---------- responsive ---------- */
+  @media(max-width:960px){
+    .st-grid{grid-template-columns:repeat(2,1fr);row-gap:30px}
+    .st:nth-child(3){border-left:0}
+    .pr-grid{grid-template-columns:repeat(2,1fr)}
+    .pr-card{min-height:min(30vh,260px)}
+    .pr-card p{display:none}
+    .sx-intro-grid,.ct-grid,.f-grid,.ab-top{grid-template-columns:1fr}
+    .dr-grid{grid-template-columns:1fr;gap:0}
+    .dr-left{min-height:0;order:2}
+    .dr-count{font-size:3.6rem;margin-bottom:10px}
+    .dr-desc{min-height:170px}
+    .dr-thumbs{display:none}
+    .drum{height:44vh}
+    .ps-steps{grid-template-columns:repeat(2,1fr)}
+    .ps{padding:20px 18px}.ps .num{font-size:2.8rem;margin-bottom:8px}
+    .ab-values{grid-template-columns:repeat(2,1fr);gap:16px}
+    .ab-values p{font-size:.82rem}
+    .ab-top{gap:12px;margin-bottom:20px}
+  }
+  @media(max-width:860px){nav.menu,.nav-cta{display:none}.nav-toggle{display:flex}}
+  @media(max-width:720px){
+    .coords{display:none}
+    .h-meta{bottom:50px}
+    .h-meta .hint span{display:none}
+    .h-ctas{flex-direction:column;align-items:stretch}
+    .sv-card{padding:28px 22px;height:min(70vh,560px)}
+    .sv-points{grid-template-columns:1fr}
+    .sv-card .ghost{font-size:9rem}
+    .pr-grid{gap:10px}
+    .pr-card{padding:14px 12px}
+    .pr-card h3{font-size:1.1rem}
+    .pr-card .ic{width:34px;height:34px;margin-bottom:8px}
+    .pr-head{margin-bottom:18px}
+    .pr-head .lead{display:none}
+    .ps-steps{gap:10px}
+    .ps p{display:none}
+    .ab-body{bottom:44px}
+    .ab-top .lead{font-size:.86rem}
+    .ab-values h3{font-size:1.15rem}
+    .ab-values p{display:none}
+    .rf-head .lead{display:none}
+    .hud-row .scene-name{display:none}
+  }
+  @media(max-width:420px){.wrap{padding-inline:16px}.logo-img{height:26px}.f-bottom{flex-direction:column;gap:6px}}
+
+  /* ---------- reduced motion: everything becomes a normal, static page ---------- */
+  .rm .scene{height:auto!important}
+  .rm .stage{position:relative;height:auto;min-height:var(--stage);padding-block:120px;clip-path:none!important}
+  .rm .h-slide{position:relative;inset:auto;padding-block:40px}
+  .rm #top .stage{flex-direction:column;justify-content:center}
+  .rm .sv-track{flex-direction:column;align-items:stretch;padding-inline:24px;transform:none!important}
+  .rm .sv-card,.rm .sv-intro,.rm .sv-end{width:100%}
+  .rm .drum{height:auto;mask-image:none;-webkit-mask-image:none}
+  .rm .drum-inner{position:static}
+  .rm .drum-row{position:static;margin:0;height:auto;padding:10px 0}
+  .rm .dr-pane{position:static;margin-bottom:24px}
+  .rm .ab-img{position:relative;height:60vh;clip-path:none}
+  .rm .ab-title{position:relative;color:var(--ink);padding-block:40px}
+  .rm .ab-body{position:relative;bottom:auto;background:var(--bg-deep);padding-block:40px}
+  .rm .rf-stack{height:auto;display:grid;gap:20px}
+  .rm .rf-card{position:relative;height:320px}
+  .rm #stats .stage,.rm #reference .stage{flex-direction:column}
+  .rm .scene *{transform:none!important;opacity:1!important;filter:none!important}
+  .rm .grain,.rm .h-meta,.rm .fx{animation:none}
+  .rm .fx{opacity:1;transform:none}
+  /* hide the browser scrollbar (page still scrolls) */
+  html{scrollbar-width:none;-ms-overflow-style:none}
+  html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0}
+</style>
+</head>
+<body class="bars">
+
+<div id="intro" aria-hidden="true">
+  <div class="bar t"></div><div class="bar b"></div>
+  <div class="intro-core">
+    <img src="slike/logo.png" alt="">
+    <div class="intro-temp"><span id="introTemp">0000</span><small>°C</small></div>
+    <div class="intro-line"><i id="introLine"></i></div>
+    <div class="intro-cap">Natančnost v izvedbi</div>
+  </div>
+</div>
+
+<canvas id="kiln" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+
+<div class="hud" aria-hidden="true">
+  <div class="hud-row"><span class="scene-name" id="sceneName">Visokotemperaturne industrijske rešitve</span><span><b id="sceneNo">01</b> / 09 &nbsp;·&nbsp; T <b id="hudTemp">20</b> °C</span></div>
+  <div class="hud-bar"><i></i></div>
+</div>
+
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#top"><img class="logo-img" src="slike/logo.png" alt="Termogradnje"></a>
+    <nav class="menu">
+      <a href="storitve.html">Storitve</a>
+      <a href="sektorji.html">Sektorji</a>
+      <a href="proces.html">Kako delamo</a>
+      <a href="o-nas.html">O nas</a>
+      <a href="reference.html">Reference</a>
+      <a href="trgovina.html">Izdelki</a>
+    </nav>
+    <a class="btn btn-primary nav-cta" href="#kontakt">Kontakt</a>
+    <button class="nav-toggle" aria-label="Meni" aria-expanded="false"><span></span><span></span><span></span></button>
+  </div>
+  <nav class="mobile-menu">
+    <a href="storitve.html">Storitve</a>
+    <a href="sektorji.html">Sektorji</a>
+    <a href="proces.html">Kako delamo</a>
+    <a href="o-nas.html">O nas</a>
+    <a href="reference.html">Reference</a>
+    <a href="trgovina.html">Izdelki</a>
+    <a class="mm-cta" href="#kontakt">Kontakt</a>
+  </nav>
+</header>
+
+<main class="content">
+
+<!-- ================= 1 · HERO ================= -->
+<section class="scene" id="top" data-scene="hero" data-name="Visokotemperaturne industrijske rešitve">
+  <div class="stage">
+    <div class="coords"><span class="rec"></span>46.0565° N · 14.8300° E</div>
+
+    <div class="h-slide">
+      <div class="wrap"><div class="h-copy">
+        <span class="kicker h-fade">Visokotemperaturne industrijske rešitve</span>
+        <h1 class="disp rgb">Natančnost <em>v izvedbi</em></h1>
+        <p class="h-fade">Inovativni inženiring za industrijsko odličnost. Že več kot 20 let smo zanesljiv partner pri vgradnji ognjevzdržnih in toplotnoizolacijskih materialov v industrijske peči — od načrtovanja do vzdrževanja.</p>
+        <div class="h-ctas h-fade">
+          <a class="btn btn-primary" href="#kontakt">Povprašajte nas</a>
+          <a class="btn btn-ghost" href="#storitve">Naše storitve</a>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="h-slide">
+      <div class="wrap"><div class="h-copy">
+        <span class="kicker h-fade">Izvedba in vgradnja</span>
+        <h1 class="disp rgb">Ognjevzdržne obzidave <em>industrijskih peči</em></h1>
+        <p class="h-fade">Od manjših inštalacij do velikih kompleksnih industrijskih postavitev — z natančno vgradnjo in minimalnim zastojem vaše proizvodnje.</p>
+        <div class="h-ctas h-fade">
+          <a class="btn btn-primary" href="#storitve">Več o izvedbi</a>
+          <a class="btn btn-ghost" href="#kontakt">Povpraševanje</a>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="h-slide">
+      <div class="wrap"><div class="h-copy">
+        <span class="kicker h-fade">Vzdrževanje in servis</span>
+        <h1 class="disp rgb">Daljša življenjska doba <em>vaše opreme</em></h1>
+        <p class="h-fade">Redni in triažni pregledi, obnove obzidav ter preventivno vzdrževanje — s hitro odzivnostjo in zanesljivo tehnično podporo.</p>
+        <div class="h-ctas h-fade">
+          <a class="btn btn-primary" href="#storitve">Več o vzdrževanju</a>
+          <a class="btn btn-ghost" href="#kontakt">Kontakt</a>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="h-meta"><div class="wrap">
+      <span class="seg"><i></i></span><span class="seg"><i></i></span><span class="seg"><i></i></span>
+      <span id="hCur">01 / 03</span>
+      <span class="hint"><span>Scroll</span></span>
+    </div></div>
+  </div>
+</section>
+
+<!-- ================= 2 · STATS ================= -->
+<section class="scene" id="stats" data-scene="stats" data-name="Termogradnje inženiring d.o.o.">
+  <div class="stage">
+    <div class="flash"></div>
+    <div class="wrap">
+      <div class="st-grid">
+        <div class="st"><span class="ring"></span><b data-count="20" data-suffix="+">20+</b><span>let izkušenj</span></div>
+        <div class="st"><span class="ring"></span><b data-count="7" data-suffix="">7</b><span>industrijskih sektorjev</span></div>
+        <div class="st"><span class="ring"></span><b data-count="6" data-suffix="">6</b><span>celovitih storitev</span></div>
+        <div class="st"><span class="ring"></span><b data-count="100" data-suffix=" %">100 %</b><span>predanost kakovosti</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3 · SERVICES ================= -->
+<section class="scene" id="storitve" data-scene="services" data-name="Naše storitve">
+  <div class="stage">
+    <div class="sv-count"><b id="svNo">00</b> / 06</div>
+    <div class="sv-track">
+      <div class="sv-intro">
+        <span class="kicker">Naše storitve</span>
+        <h2 class="disp rgb">Celovite inženirske storitve — od ideje do vzdrževanja</h2>
+        <p class="lead">Ponujamo celovite inženirske storitve in upravljanje velikih projektov na področju visokotemperaturnih rešitev — en partner, ena odgovornost, šest povezanih storitev.</p>
+      </div>
+      <article class="sv-card">
+        <span class="ph" style="--img:var(--ph1)"></span><span class="shade"></span><span class="ghost">01</span>
+        <div class="in">
+          <span class="kicker">Storitev 01</span>
+          <h3>Inženiring</h3>
+          <p>Od začetnega načrtovanja do izvedbe — celovita tehnična podpora vašemu projektu z rešitvami, preverjenimi v najzahtevnejših industrijskih okoljih.</p>
+          <ul class="sv-points"><li>Podrobni inženirski načrti</li><li>Tehnične rešitve po meri</li><li>Toplotni izračuni</li><li>Termografski pregledi</li></ul>
+          <a class="btn btn-primary" href="#kontakt">Povprašajte nas</a>
+        </div>
+      </article>
+      <article class="sv-card">
+        <span class="ph" style="--img:var(--ph2)"></span><span class="shade"></span><span class="ghost">02</span>
+        <div class="in">
+          <span class="kicker">Storitev 02</span>
+          <h3>Načrtovanje in svetovanje</h3>
+          <p>Strokovni nasveti in podrobno načrtovanje kompleksnih projektov — s prilagojenimi rešitvami za vaše specifične potrebe in cilje.</p>
+          <ul class="sv-points"><li>Strokovno svetovanje</li><li>Podrobno projektno načrtovanje</li><li>Prilagojene rešitve</li><li>Optimizacija stroškov</li></ul>
+          <a class="btn btn-primary" href="#kontakt">Povprašajte nas</a>
+        </div>
+      </article>
+      <article class="sv-card">
+        <span class="ph" style="--img:var(--phf)"></span><span class="shade"></span><span class="ghost">03</span>
+        <div class="in">
+          <span class="kicker">Storitev 03</span>
+          <h3>Izvedba</h3>
+          <p>Od manjših inštalacij do velikih kompleksnih industrijskih postavitev — izkušena ekipa zagotavlja zanesljivo izvedbo v vseh sektorjih.</p>
+          <ul class="sv-points"><li>Vgradnja ognjevzdržnih materialov</li><li>Toplotne izolacije peči</li><li>Male in velike postavitve</li><li>Minimalen zastoj proizvodnje</li></ul>
+          <a class="btn btn-primary" href="#kontakt">Povprašajte nas</a>
+        </div>
+      </article>
+      <article class="sv-card">
+        <span class="ph" style="--img:var(--ph1)"></span><span class="shade"></span><span class="ghost">04</span>
+        <div class="in">
+          <span class="kicker">Storitev 04</span>
+          <h3>Prodaja in dobava</h3>
+          <p>Zanesljiva dobava preverjenih materialov za visokotemperaturne aplikacije — vse na enem mestu.</p>
+          <ul class="sv-points"><li>Tesnila in tkanine</li><li>Ognjevzdržni betoni</li><li>Izolacijski materiali in opeke</li><li>Keramika, moduli, prefabrikati</li></ul>
+          <span style="display:flex;gap:12px;flex-wrap:wrap">
+            <a class="btn btn-primary" href="trgovina.html">Poglej izdelke</a>
+            <a class="btn btn-ghost" href="#kontakt">Povprašajte nas</a>
+          </span>
+        </div>
+      </article>
+      <article class="sv-card">
+        <span class="ph" style="--img:var(--ph2)"></span><span class="shade"></span><span class="ghost">05</span>
+        <div class="in">
+          <span class="kicker">Storitev 05</span>
+          <h3>Nadzor</h3>
+          <p>Hitrost, fleksibilnost in točnost — učinkovito vodenje projektov z zanesljivim nadzorom in redno komunikacijo z naročnikom.</p>
+          <ul class="sv-points"><li>Vodenje projektov</li><li>Nadzor kakovosti</li><li>Redna poročila naročniku</li><li>Izkušene nadzorne ekipe</li></ul>
+          <a class="btn btn-primary" href="#kontakt">Povprašajte nas</a>
+        </div>
+      </article>
+      <article class="sv-card">
+        <span class="ph" style="--img:var(--phf)"></span><span class="shade"></span><span class="ghost">06</span>
+        <div class="in">
+          <span class="kicker">Storitev 06</span>
+          <h3>Vzdrževanje in servis</h3>
+          <p>Redni pregledi, obnove in preventivno vzdrževanje za daljšo življenjsko dobo vaše opreme — ter triažni pregledi za takojšnje ukrepanje.</p>
+          <ul class="sv-points"><li>Redni in triažni pregledi</li><li>Obnove obzidav</li><li>Preventivno vzdrževanje</li><li>Hitra odzivnost</li></ul>
+          <a class="btn btn-primary" href="#kontakt">Povprašajte nas</a>
+        </div>
+      </article>
+      <div class="sv-end">
+        <span class="disp">06 / 06</span>
+        <a class="link-cta" href="storitve.html">Poglej vse storitve →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 4 · PRODUCTS ================= -->
+<section class="scene light" id="izdelki" data-scene="products" data-name="Izdelki">
+  <div class="stage">
+    <div class="wrap">
+      <div class="pr-head">
+        <div>
+          <span class="kicker">Izdelki</span>
+          <h2 class="disp">Materiali in izdelki iz naše ponudbe</h2>
+        </div>
+        <p class="lead">Ognjevzdržni in termoizolacijski materiali, oprema in orodje iz lastne proizvodnje in preverjene dobave — vse na enem mestu.</p>
+      </div>
+      <div class="pr-grid">
+        <a class="pr-card" href="trgovina.html">
+          <span class="ph" style="--img:var(--ph1)"></span><span class="fade"></span>
+          <div class="in">
+            <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 18h16M6 18l2-8h8l2 8M9 10V6h6v4"/><path d="M10 14h4"/></svg></span>
+            <h3>Betoni, malte in cementi</h3>
+            <p>Ognjevzdržni betoni, malte, kiti in cementi za zahtevne visokotemperaturne obloge.</p>
+            <span class="pr-link">Poglej izdelke →</span>
+          </div>
+        </a>
+        <a class="pr-card" href="trgovina.html">
+          <span class="ph" style="--img:var(--pt4)"></span><span class="fade"></span>
+          <div class="in">
+            <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 6h18v4H3zM3 10h18v4H3zM3 14h18v4H3z"/><path d="M12 6v4M7 10v4M17 10v4M12 14v4"/></svg></span>
+            <h3>Opeke, keramika in prefabrikati</h3>
+            <p>Šamotne in visokoglinične opeke, tehnična keramika ter prefabricirani elementi po meri.</p>
+            <span class="pr-link">Poglej izdelke →</span>
+          </div>
+        </a>
+        <a class="pr-card" href="trgovina.html">
+          <span class="ph" style="--img:var(--ph2)"></span><span class="fade"></span>
+          <div class="in">
+            <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 8c3-2 6 2 9 0s6-2 9 0M3 12c3-2 6 2 9 0s6-2 9 0M3 16c3-2 6 2 9 0s6-2 9 0"/></svg></span>
+            <h3>Izolacijski materiali in plošče</h3>
+            <p>Keramična vlakna, kalcij-silikatne in vermikulitne plošče za učinkovito toplotno izolacijo.</p>
+            <span class="pr-link">Poglej izdelke →</span>
+          </div>
+        </a>
+        <a class="pr-card" href="trgovina.html">
+          <span class="ph" style="--img:var(--ph3)"></span><span class="fade"></span>
+          <div class="in">
+            <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 20V10l5 3V10l5 3V6h3v14z"/><path d="M18 20V4h3v16M2 20h20"/></svg></span>
+            <h3>Peči, oprema in orodje</h3>
+            <p>Industrijske peči, gorilniki, merilna oprema in orodje za vgradnjo in vzdrževanje.</p>
+            <span class="pr-link">Poglej izdelke →</span>
+          </div>
+        </a>
+      </div>
+      <div class="pr-more"><a class="link-cta" href="trgovina.html">Poglej vse izdelke →</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SECTORS · intro (normal flow) ================= -->
+<div class="sx-intro">
+  <div class="wrap sx-intro-grid">
+    <div class="fx">
+      <span class="kicker">Sektorji</span>
+      <h2 class="disp rgb">Specializirani za najzahtevnejše industrije</h2>
+      <p class="lead">Naše rešitve so preizkušene v okoljih, kjer temperature in zahteve ne dopuščajo kompromisov — od cementarn do sežigalnic.</p>
+    </div>
+    <div class="sx-card fx">
+      <div class="vis"><span class="ph" style="--img:var(--pt5)"></span><span class="fade"></span><div><span class="kicker">Kako izbrati</span><h3>Poznamo specifike vsake panoge</h3></div></div>
+      <p class="lead" style="font-size:.95rem">Od cementarn do sežigalnic — vsaka industrija ima svoje temperaturne in kemične zahteve. Izberite panogo s seznama za podrobnosti o naših izkušnjah.</p>
+      <div class="sx-stats"><div><b>7</b><span>panog</span></div><div><b>20+</b><span>let izkušenj</span></div></div>
+      <p class="sx-note">Vaše industrije ni na seznamu? <a href="#kontakt">Kontaktirajte nas</a> — prilagodimo se tudi drugim visokotemperaturnim aplikacijam.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 5 · SECTORS drum ================= -->
+<section class="scene" id="sektorji" data-scene="sectors" data-name="Sektorji">
+  <div class="stage">
+    <div class="wrap dr-grid">
+      <div class="dr-left">
+        <div class="dr-count"><span id="drNo">01</span><small> / 07</small></div>
+        <div class="dr-desc">
+          <div class="dr-pane"><span class="kicker">Sektor 01</span><p class="lead">Obzidave rotacijskih peči, izmenjevalnikov in hladilnikov klinkerja. Materiali, odporni na abrazijo, alkalije in visoke temperature, zagotavljajo dolgo življenjsko dobo linij za proizvodnjo apna in cementa.</p><div class="dr-thumbs"><div class="t"><span class="ph" style="--img:var(--pt2)"></span></div><div class="t"><span class="ph" style="--img:var(--pt1)"></span></div><div class="t"><span class="ph" style="--img:var(--pt4)"></span></div></div></div>
+          <div class="dr-pane"><span class="kicker">Sektor 02</span><p class="lead">Ognjevzdržne obloge kurišč in kotlov na biomaso. Pravilna izbira materialov zmanjšuje nalepljanje pepela, izboljšuje izgorevanje in podaljšuje intervale med remonti.</p><div class="dr-thumbs"><div class="t"><span class="ph" style="--img:var(--pt1)"></span></div><div class="t"><span class="ph" style="--img:var(--pt6)"></span></div><div class="t"><span class="ph" style="--img:var(--pt4)"></span></div></div></div>
+          <div class="dr-pane"><span class="kicker">Sektor 03</span><p class="lead">Obzidave ponev, elektroobločnih in ogrevalnih peči ter livnih žlebov. Materiali, odporni na taline in žlindro, za zanesljivo in varno obratovanje jeklarn in livarn.</p><div class="dr-thumbs"><div class="t"><span class="ph" style="--img:var(--pt3)"></span></div><div class="t"><span class="ph" style="--img:var(--pt6)"></span></div><div class="t"><span class="ph" style="--img:var(--pt5)"></span></div></div></div>
+          <div class="dr-pane"><span class="kicker">Sektor 04</span><p class="lead">Ognjevzdržne in izolacijske obloge reaktorjev, reformerjev in dimovodnih kanalov. Rešitve za agresivna kemična okolja in visoke procesne temperature.</p><div class="dr-thumbs"><div class="t"><span class="ph" style="--img:var(--pt4)"></span></div><div class="t"><span class="ph" style="--img:var(--pt5)"></span></div><div class="t"><span class="ph" style="--img:var(--pt1)"></span></div></div></div>
+          <div class="dr-pane"><span class="kicker">Sektor 05</span><p class="lead">Obloge talilnih in vzdrževalnih peči za aluminij. Materiali z nizko omočljivostjo zmanjšujejo oprijem taline in korozijo ter izboljšujejo energetsko učinkovitost.</p><div class="dr-thumbs"><div class="t"><span class="ph" style="--img:var(--pt3)"></span></div><div class="t"><span class="ph" style="--img:var(--pt5)"></span></div><div class="t"><span class="ph" style="--img:var(--pt1)"></span></div></div></div>
+          <div class="dr-pane"><span class="kicker">Sektor 06</span><p class="lead">Obzidave kurišč in kotlov za termično obdelavo odpadkov. Materiali, odporni na kemično agresivne dimne pline in velika temperaturna nihanja.</p><div class="dr-thumbs"><div class="t"><span class="ph" style="--img:var(--pt1)"></span></div><div class="t"><span class="ph" style="--img:var(--pt4)"></span></div><div class="t"><span class="ph" style="--img:var(--pt6)"></span></div></div></div>
+          <div class="dr-pane"><span class="kicker">Sektor 07</span><p class="lead">Obzidave in izolacije tunelskih peči ter peči za žganje opeke. Rešitve za enakomerno temperaturno polje in nižjo porabo energije.</p><div class="dr-thumbs"><div class="t"><span class="ph" style="--img:var(--pt2)"></span></div><div class="t"><span class="ph" style="--img:var(--pt1)"></span></div><div class="t"><span class="ph" style="--img:var(--pt5)"></span></div></div></div>
+        </div>
+      </div>
+      <div class="drum">
+        <div class="drum-inner">
+          <div class="drum-row"><i>01</i><span>Apno in cement</span></div>
+          <div class="drum-row"><i>02</i><span>Biomasni kotli</span></div>
+          <div class="drum-row"><i>03</i><span>Livarne in jeklarska industrija</span></div>
+          <div class="drum-row"><i>04</i><span>Petrokemična industrija</span></div>
+          <div class="drum-row"><i>05</i><span>Livarne aluminija</span></div>
+          <div class="drum-row"><i>06</i><span>Sežigalnice</span></div>
+          <div class="drum-row"><i>07</i><span>Tovarne opek</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="dr-foot"><div class="wrap"><a class="link-cta" href="sektorji.html">Poglej vse sektorje →</a></div></div>
+  </div>
+</section>
+
+<!-- ================= 6 · PROCESS ================= -->
+<section class="scene light" id="proces" data-scene="process" data-name="Kako delati z nami">
+  <div class="stage">
+    <div class="wrap">
+      <span class="kicker">Kako delati z nami</span>
+      <h2 class="disp">Od ideje do izvedbe — jasen in pregleden proces</h2>
+      <p class="lead">Vsak projekt vodimo strukturirano, z redno komunikacijo in jasno odgovornostjo v vsaki fazi.</p>
+      <div class="ps-line"><i></i><span class="ps-spark"></span></div>
+      <div class="ps-steps">
+        <div class="ps"><div class="num">01</div><h3>Posvet in analiza</h3><p>Spoznamo vaše potrebe, opravimo pregled stanja in svetujemo pri izbiri optimalne rešitve.</p></div>
+        <div class="ps"><div class="num">02</div><h3>Načrt in ponudba</h3><p>Pripravimo podroben inženirski načrt, toplotne izračune in transparentno ponudbo.</p></div>
+        <div class="ps"><div class="num">03</div><h3>Izvedba</h3><p>Izkušena ekipa izvede vgradnjo hitro, natančno in z minimalnim zastojem proizvodnje.</p></div>
+        <div class="ps"><div class="num">04</div><h3>Nadzor in podpora</h3><p>Zagotavljamo nadzor kakovosti, redne preglede in dolgoročno vzdrževanje.</p></div>
+      </div>
+      <div class="ps-foot"><a class="link-cta" href="proces.html">Preberi več o procesu →</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 7 · ABOUT ================= -->
+<section class="scene" id="onas" data-scene="about" data-name="O nas">
+  <div class="stage">
+    <div class="ab-img"><span class="ph" style="--img:var(--ph3)"></span><span class="dim"></span></div>
+    <div class="ab-title"><h2 class="disp">Vaš zanesljiv partner za visokotemperaturne rešitve</h2></div>
+    <div class="ab-body"><div class="wrap">
+      <div class="ab-top ab-fade">
+        <div><span class="kicker">O nas</span></div>
+        <p class="lead">Termogradnje inženiring d.o.o. je specializirano podjetje za vgradnjo ognjevzdržnih in toplotnoizolacijskih materialov v industrijske peči. Z več kot 20 leti izkušenj gradimo dolgoročna partnerstva, ki temeljijo na zaupanju in kakovosti.</p>
+      </div>
+      <div class="ab-values">
+        <div><h3><span class="dot"></span>Zaupanje</h3><p>Dolgoročni odnosi s strankami, zgrajeni na zanesljivosti in doslednem izpolnjevanju obljub.</p></div>
+        <div><h3><span class="dot"></span>Odličnost</h3><p>Zasledujemo najvišje standarde kakovosti pri vsakem projektu, ne glede na njegov obseg.</p></div>
+        <div><h3><span class="dot"></span>Inovativnost</h3><p>Nenehno izboljšujemo procese in rešitve ter sledimo razvoju materialov in tehnologij.</p></div>
+        <div><h3><span class="dot"></span>Trajnost</h3><p>Zavezani smo okoljski odgovornosti in energetsko učinkovitim rešitvam.</p></div>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ================= 8 · MISSION ================= -->
+<section class="scene light" id="poslanstvo" data-scene="mission" data-name="Naše poslanstvo">
+  <div class="stage">
+    <div class="wrap">
+      <div class="ms-q">»Hitre in kakovostne storitve vgradnje, ki temeljijo na partnerstvu in medsebojnem zaupanju.«</div>
+      <div class="ms-sub"><small>Naše poslanstvo</small><a class="link-cta" href="o-nas.html">Več o nas →</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 9 · REFERENCES ================= -->
+<section class="scene" id="reference" data-scene="refs" data-name="Reference">
+  <div class="stage">
+    <div class="wrap">
+      <div class="rf-head">
+        <div><span class="kicker">Reference</span><h2 class="disp rgb">Zaupajo nam vodilna industrijska podjetja</h2></div>
+        <p class="lead">Naše delo govori zase — v najzahtevnejših industrijskih okoljih v Sloveniji.</p>
+      </div>
+      <div class="rf-stack">
+        <div class="rf-card"><span class="ph" style="--img:var(--pt1)"></span><span class="fade"></span><div class="body"><span class="n">01 / 03</span><div class="name">Acroni Jesenice</div><small>Jeklarska industrija</small></div></div>
+        <div class="rf-card"><span class="ph" style="--img:var(--pt2)"></span><span class="fade"></span><div class="body"><span class="n">02 / 03</span><div class="name">Cementarna Anhovo</div><small>Cementna industrija</small></div></div>
+        <div class="rf-card"><span class="ph" style="--img:var(--pt3)"></span><span class="fade"></span><div class="body"><span class="n">03 / 03</span><div class="name">Termoelektrarna Šoštanj</div><small>Energetika</small></div></div>
+      </div>
+      <div class="rf-foot"><a class="link-cta" href="reference.html">Vse reference →</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CONTACT ================= -->
+<section id="kontakt" data-name="Kontakt">
+  <div class="wrap">
+    <div class="fx">
+      <span class="kicker">Kontakt</span>
+      <h2 class="disp">Povprašajte nas — z veseljem svetujemo</h2>
+      <p class="lead">Pošljite nam povpraševanje ali nas pokličite. Odgovorimo hitro in konkretno.</p>
+    </div>
+    <div class="ct-grid">
+      <div class="fx">
+        <div class="c-list">
+          <div class="c-item"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg></div><div><b>Naslov</b><span>Cankarjeva cesta 1, 1270 Litija, Slovenija</span></div></div>
+          <div class="c-item"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2z"/></svg></div><div><b>Telefon</b><span><a href="tel:+38618995076">01 899 50 76</a></span></div></div>
+          <div class="c-item"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg></div><div><b>E-pošta</b><span><a href="mailto:info@termogradnje.si">info@termogradnje.si</a></span></div></div>
+        </div>
+        <div class="c-meta">Termogradnje inženiring d.o.o.<br>Matična številka: 3320936000<br>ID za DDV: SI68206836</div>
+      </div>
+      <form class="contact-form fx" onsubmit="event.preventDefault();this.querySelector('.form-sent').style.display='block';">
+        <div><label for="f-ime">Ime in priimek<input id="f-ime" type="text" name="ime" placeholder="Vaše ime" required></label></div>
+        <div><label for="f-email">E-pošta<input id="f-email" type="email" name="email" placeholder="vas@email.si" required></label></div>
+        <div><label for="f-sporocilo">Sporočilo<textarea id="f-sporocilo" name="sporocilo" placeholder="Opišite vaš projekt ali vprašanje …" required></textarea></label></div>
+        <button class="btn btn-primary" type="submit">Pošlji povpraševanje</button>
+        <div class="form-sent" style="display:none;color:var(--accent);font-weight:700;font-size:.9rem">Hvala! Vaše sporočilo je pripravljeno — obrazec je demo in še ni povezan s strežnikom.</div>
+        <p class="form-note">Z oddajo obrazca se strinjate z obdelavo osebnih podatkov za namen odgovora na povpraševanje.</p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="f-grid">
+      <div>
+        <a class="logo" href="#top"><img class="logo-img" src="slike/logo.png" alt="Termogradnje"></a>
+        <p style="margin-top:16px;font-size:.92rem;max-width:320px">Natančnost v izvedbi. Celovite inženirske storitve za visokotemperaturne industrijske rešitve.</p>
+      </div>
+      <div>
+        <h4>Povezave</h4>
+        <ul>
+          <li><a href="storitve.html">Storitve</a></li><li><a href="sektorji.html">Sektorji</a></li><li><a href="proces.html">Kako delamo</a></li>
+          <li><a href="o-nas.html">O nas</a></li><li><a href="reference.html">Reference</a></li><li><a href="trgovina.html">Izdelki</a></li><li><a href="#kontakt">Kontakt</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Kontakt</h4>
+        <ul><li>Cankarjeva cesta 1, 1270 Litija</li><li><a href="tel:+38618995076">01 899 50 76</a></li><li><a href="mailto:info@termogradnje.si">info@termogradnje.si</a></li></ul>
+      </div>
+    </div>
+    <div class="f-mark" aria-hidden="true">Termogradnje</div>
+    <div class="f-bottom"><span>© 2026 Termogradnje inženiring d.o.o. Vse pravice pridržane.</span><span>Politika sistema vodenja · Varovanje osebnih podatkov</span></div>
+  </div>
+</footer>
+</main>
+
+<script src="vendor/three.min.js"></script>
+<script>
+(function(){
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var root=document.documentElement,body=document.body;
+  if(reduce)root.classList.add('rm');
+  function clamp(v,a,b){a=a===undefined?0:a;b=b===undefined?1:b;return v<a?a:v>b?b:v}
+  function seg(p,a,b){return clamp((p-a)/(b-a))}
+  function eo(t){return 1-Math.pow(1-t,3)}           /* ease out cubic */
+  function ex(t){return t===1?1:1-Math.pow(2,-10*t)}   /* ease out expo */
+  function ei(t){return t*t*t}                         /* ease in cubic */
+  function eio(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
+  var vw=innerWidth,vh=innerHeight;
+
+  /* ---------- grain ---------- */
+  (function(){var c=document.createElement('canvas');c.width=c.height=180;var x=c.getContext('2d'),d=x.createImageData(180,180);
+    for(var i=0;i<d.data.length;i+=4){var v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}
+    x.putImageData(d,0,0);root.style.setProperty('--noise','url('+c.toDataURL()+')');})();
+
+  /* ---------- nav ---------- */
+  var toggle=document.querySelector('.nav-toggle'),menu=document.querySelector('.mobile-menu'),header=document.querySelector('header');
+  toggle.addEventListener('click',function(){var o=menu.classList.toggle('open');toggle.classList.toggle('open',o);toggle.setAttribute('aria-expanded',o);});
+  menu.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){menu.classList.remove('open');toggle.classList.remove('open');toggle.setAttribute('aria-expanded','false');})});
+
+  /* ---------- intro ---------- */
+  var intro=document.getElementById('intro'),seen=false;
+  try{seen=sessionStorage.getItem('tg-intro2')==='1'}catch(e){}
+  if(reduce||seen){intro.remove()}
+  else{
+    try{sessionStorage.setItem('tg-intro2','1')}catch(e){}
+    var tEl=document.getElementById('introTemp'),line=document.getElementById('introLine'),t0=null,done=false;
+    var finish=function(){if(done)return;done=true;intro.classList.add('open');setTimeout(function(){intro.remove()},1300)};
+    (function tick(ts){if(done)return;if(!t0)t0=ts;var p=Math.min((ts-t0)/1500,1),e=eo(p);
+      tEl.textContent=String(Math.round(1450*e)).padStart(4,'0');line.style.setProperty('--p',e);
+      if(p<1)requestAnimationFrame(tick);else setTimeout(finish,250);})(performance.now());
+    requestAnimationFrame(function(ts){t0=ts});
+    intro.addEventListener('click',finish);
+  }
+
+  /* ---------- split helpers ---------- */
+  function splitChars(h){
+    var chars=[];
+    (function walk(el){
+      Array.prototype.slice.call(el.childNodes).forEach(function(n){
+        if(n.nodeType===3){
+          var f=document.createDocumentFragment();
+          n.textContent.split(/(\s+)/).forEach(function(w){
+            if(!w)return;
+            if(/^\s+$/.test(w)){f.appendChild(document.createTextNode(' '));return}
+            var ws=document.createElement('span');ws.className='hw';
+            Array.from(w).forEach(function(ch){var c=document.createElement('span');c.className='hc';c.textContent=ch;ws.appendChild(c);chars.push(c)});
+            f.appendChild(ws);
+          });
+          n.parentNode.replaceChild(f,n);
+        }else if(n.nodeType===1)walk(n);
+      });
+    })(h);
+    return chars;
+  }
+  function splitWords(el,cls){
+    var ws=el.textContent.trim().split(/\s+/);el.textContent='';var out=[];
+    ws.forEach(function(w,i){var s=document.createElement('span');s.className=cls;s.textContent=w;el.appendChild(s);if(i<ws.length-1)el.appendChild(document.createTextNode(' '));out.push(s)});
+    return out;
+  }
+
+  /* ---------- .fx reveals for normal-flow blocks ---------- */
+  var fxs=document.querySelectorAll('.fx');
+  if('IntersectionObserver' in window&&!reduce){
+    var io=new IntersectionObserver(function(en){en.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.15});
+    fxs.forEach(function(f){io.observe(f)});
+  }else fxs.forEach(function(f){f.classList.add('in')});
+
+  if(reduce){ /* static page: fill final states and stop */
+    document.querySelectorAll('.drum-row').forEach(function(r){r.classList.add('on')});
+    document.querySelectorAll('.ms-q').forEach(function(q){q.querySelectorAll('span').forEach(function(s){s.classList.add('lit')})});
+    staticKiln();return;
+  }
+
+  /* =========================================================
+     SCENES — each handler receives local progress p ∈ [0,1]
+     ========================================================= */
+  var S={};
+
+  /* 1 · HERO — three headlines; letters fly past the camera */
+  (function(){
+    var sec=document.getElementById('top');
+    var slides=[].slice.call(sec.querySelectorAll('.h-slide')).map(function(s){
+      return {el:s,chars:splitChars(s.querySelector('h1')),fades:[].slice.call(s.querySelectorAll('.h-fade'))};
+    });
+    var segs=sec.querySelectorAll('.h-meta .seg i'),cur=document.getElementById('hCur'),meta=sec.querySelector('.h-meta');
+    function measure(){
+      slides.forEach(function(s){
+        s.el.style.visibility='hidden';s.el.style.display='flex';
+        var sr=sec.querySelector('.stage').getBoundingClientRect();
+        s.chars.forEach(function(c){c.style.transform='none';var r=c.getBoundingClientRect();c._dx=(r.left+r.width/2-(sr.left+sr.width/2));c._dy=(r.top+r.height/2-(sr.top+sr.height/2))});
+        s.el.style.visibility='';
+      });
+    }
+    S.hero={measure:measure,run:function(p){
+      var n=slides.length;
+      slides.forEach(function(s,i){
+        var t=p*n-i+ (i===0?0:0);           /* local time: 0 = fully in, 1 = next slide */
+        var N=s.chars.length,vis=false;
+        s.chars.forEach(function(c,k){
+          var st=k/N;
+          var inE=i===0?1:eo(seg(t,-.42+st*.14,-.12+st*.14));
+          var outE=i===n-1?ei(seg(t,.7+st*.12,1.02+st*.12)):ei(seg(t,.55+st*.18,.9+st*.18));
+          var sc,op,x,y,rx,bl;
+          if(outE>0){sc=1+outE*7;op=1-outE;x=c._dx*outE*2.4;y=c._dy*outE*2.4;rx=0;bl=outE*8}
+          else{sc=.35+.65*inE;op=inE;x=c._dx*(1-inE)*-.25;y=(1-inE)*80;rx=(1-inE)*-80;bl=(1-inE)*10}
+          c.style.transform='translate3d('+x.toFixed(1)+'px,'+y.toFixed(1)+'px,0) scale('+sc.toFixed(3)+') rotateX('+rx.toFixed(1)+'deg)';
+          c.style.opacity=op.toFixed(3);
+          c.style.filter=bl>.3?'blur('+bl.toFixed(1)+'px)':'none';
+          if(op>.5)vis=true;
+        });
+        var fin=i===0?1:eo(seg(t,-.3,-.02)),fout=eo(seg(t,.42,.72));
+        s.fades.forEach(function(f,k){
+          var o=fin*(1-fout);f.style.opacity=o.toFixed(3);
+          f.style.transform='translate3d(0,'+((1-fin)*40+fout*-60-k*fout*20).toFixed(1)+'px,0)';
+        });
+        s.el.style.pointerEvents=vis&&fout<.5?'auto':'none';
+        s.el.style.visibility=(t<-.5||t>1.1)?'hidden':'visible';
+      });
+      for(var i=0;i<3;i++)segs[i].style.transform='scaleX('+clamp(p*3-i).toFixed(3)+')';
+      cur.textContent='0'+Math.min(3,Math.floor(p*3)+1)+' / 03';
+      meta.style.opacity=(1-seg(p,.88,1)).toFixed(2);
+      root.style.setProperty('--lb',(seg(p,.02,.2)*(1-seg(p,.9,1))).toFixed(3));
+    }};
+  })();
+
+  /* 2 · STATS — numbers slam into the frame */
+  (function(){
+    var sts=[].slice.call(document.querySelectorAll('#stats .st')),flash=document.querySelector('#stats .flash'),grid=document.querySelector('.st-grid');
+    S.stats={run:function(p){
+      var fl=0;
+      sts.forEach(function(s,k){
+        var a=.08+k*.15,e=seg(p,a,a+.13),ee=ex(e),b=s.querySelector('b');
+        s.style.transform='scale('+(3.6-2.6*ee).toFixed(3)+') translateZ(0)';
+        s.style.opacity=clamp(e*2.5).toFixed(3);
+        s.style.filter=e<1?'blur('+((1-ee)*14).toFixed(1)+'px)':'none';
+        var cnt=seg(p,a,a+.3);b.textContent=Math.round(+b.dataset.count*eo(cnt))+(b.dataset.suffix||'');
+        if(e>=1&&!s._hit){s._hit=1;s.classList.add('hit')}
+        if(e<.9&&s._hit){s._hit=0;s.classList.remove('hit')}
+        fl=Math.max(fl,e>0&&e<1?1-Math.abs(e-.85)*4:0);
+      });
+      flash.style.opacity=clamp(fl).toFixed(2);
+      var out=ei(seg(p,.84,1));
+      grid.style.transform='scale('+(1-out*.5).toFixed(3)+') rotateX('+(out*40).toFixed(1)+'deg)';
+      grid.style.opacity=(1-out).toFixed(3);
+    }};
+  })();
+
+  /* 3 · SERVICES — horizontal track, cards swing through a 3D coverflow */
+  (function(){
+    var sec=document.getElementById('storitve'),track=sec.querySelector('.sv-track'),items=[].slice.call(track.children),no=document.getElementById('svNo');
+    var dist=0;
+    S.services={
+      measure:function(){track.style.transform='none';dist=Math.max(0,track.scrollWidth-vw);sec.style.height=(dist+vh*1.6)+'px';
+        items.forEach(function(it){it._c=it.offsetLeft+it.offsetWidth/2});},
+      run:function(p){
+        var e=eio(seg(p,.05,.95)),tx=e*dist;
+        track.style.transform='translate3d('+(-tx).toFixed(1)+'px,0,0)';
+        var best=0,bd=1e9;
+        items.forEach(function(it,i){
+          var d=(it._c-tx-vw/2)/vw,ad=Math.abs(d);
+          if(it.classList.contains('sv-card')){
+            it.style.transform='translateZ('+(-ad*420).toFixed(0)+'px) rotateY('+clamp(-d*55,-70,70).toFixed(1)+'deg) scale('+(1-Math.min(ad,1)*.12).toFixed(3)+')';
+            it.style.opacity=clamp(1.25-ad*.9).toFixed(3);
+            var g=it.querySelector('.ghost');g.style.transform='translateX('+(d*-160).toFixed(0)+'px)';
+            if(ad<bd){bd=ad;best=i}
+          }
+        });
+        no.textContent=bd<.45?('0'+best):'00';
+      }};
+  })();
+
+  /* 4 · PRODUCTS — iris opens to daylight, cards fly in from depth */
+  (function(){
+    var st=document.querySelector('#izdelki .stage'),cards=[].slice.call(document.querySelectorAll('.pr-card')),head=document.querySelector('.pr-head'),more=document.querySelector('.pr-more');
+    S.products={run:function(p){
+      var iris=eio(seg(p,0,.22));st.style.setProperty('--iris',(iris*150).toFixed(2)+'%');
+      var h=eo(seg(p,.12,.3));head.style.opacity=h;head.style.transform='translate3d(0,'+((1-h)*60).toFixed(1)+'px,0)';
+      cards.forEach(function(c,k){
+        var e=ex(seg(p,.25+k*.09,.5+k*.09));
+        c.style.transform='translate3d('+((1-e)*(k-1.5)*180).toFixed(1)+'px,'+((1-e)*260).toFixed(1)+'px,'+((1-e)*-1600).toFixed(0)+'px) rotateX('+((1-e)*60).toFixed(1)+'deg) rotateZ('+((1-e)*(k%2?14:-14)).toFixed(1)+'deg)';
+        c.style.opacity=clamp(e*1.6).toFixed(3);
+      });
+      var m=eo(seg(p,.7,.82));more.style.opacity=m;
+      var out=ei(seg(p,.9,1));st.style.transform='scale('+(1-out*.12).toFixed(3)+')';st.style.filter=out>0?'brightness('+(1-out*.7).toFixed(2)+')':'none';
+    }};
+  })();
+
+  /* 5 · SECTORS — a rotating drum of industry names */
+  (function(){
+    var rows=[].slice.call(document.querySelectorAll('.drum-row')),panes=[].slice.call(document.querySelectorAll('.dr-pane')),no=document.getElementById('drNo'),drum=document.querySelector('.drum');
+    var rh=120;
+    S.sectors={
+      measure:function(){rh=Math.max(70,Math.min(150,drum.clientHeight/4.2));drum.style.setProperty('--rh',rh+'px')},
+      run:function(p){
+        var f=eio(seg(p,.06,.94))*(rows.length-1);
+        rows.forEach(function(r,i){
+          var d=i-f,ad=Math.abs(d);
+          r.style.transform='translate3d(0,'+(Math.sin(clamp(d*.42,-1.5,1.5))*rh*2.3).toFixed(1)+'px,'+(-(1-Math.cos(clamp(d*.42,-1.5,1.5)))*rh*3).toFixed(0)+'px) rotateX('+(-d*24).toFixed(1)+'deg)';
+          r.style.opacity=clamp(1-ad*.38).toFixed(3);
+          r.style.filter=ad>.15?'blur('+Math.min(6,ad*2.2).toFixed(1)+'px)':'none';
+          r.classList.toggle('on',ad<.5);
+        });
+        panes.forEach(function(pn,i){
+          var d=i-f,ad=Math.abs(d);
+          pn.style.opacity=clamp(1-ad*2.2).toFixed(3);
+          pn.style.transform='translate3d(0,'+(d*50).toFixed(1)+'px,0)';
+          pn.style.visibility=ad>.6?'hidden':'visible';
+        });
+        no.textContent='0'+(Math.round(f)+1);
+      }};
+  })();
+
+  /* 6 · PROCESS — molten line runs, steps flip up as it passes */
+  (function(){
+    var st=document.querySelector('#proces .stage'),steps=[].slice.call(document.querySelectorAll('.ps')),line=document.querySelector('.ps-line');
+    var head=[].slice.call(document.querySelectorAll('#proces .kicker, #proces h2, #proces .lead'));
+    S.process={run:function(p){
+      var w=eo(seg(p,0,.14));st.style.setProperty('--wipe',((1-w)*100).toFixed(1)+'%');
+      head.forEach(function(h,k){var e=eo(seg(p,.04+k*.04,.2+k*.04));h.style.opacity=e;h.style.transform='translate3d('+((1-e)*-120).toFixed(0)+'px,0,0)'});
+      var L=seg(p,.22,.86);line.style.setProperty('--L',L.toFixed(4));
+      steps.forEach(function(s,k){
+        var e=eo(clamp((L*4-k)*1.1+.1));
+        s.style.transform='rotateX('+((1-e)*-100).toFixed(1)+'deg) translateZ(0)';
+        s.style.opacity=clamp(e*1.5).toFixed(3);
+        s.classList.toggle('hot',L*4>k&&L*4<k+1.15&&L<1);
+      });
+    }};
+  })();
+
+  /* 7 · ABOUT — the frame expands to full screen, headline splits open */
+  (function(){
+    var img=document.querySelector('.ab-img'),ph=img.querySelector('.ph'),title=document.querySelector('.ab-title h2'),titleBox=document.querySelector('.ab-title');
+    var words=splitWords(title,'aw');
+    var top=document.querySelector('.ab-top'),vals=[].slice.call(document.querySelectorAll('.ab-values > div'));
+    S.about={run:function(p){
+      var e=eio(seg(p,.05,.5));
+      img.style.setProperty('--it',((1-e)*32).toFixed(2)+'%');img.style.setProperty('--il',((1-e)*36).toFixed(2)+'%');
+      ph.style.setProperty('--zs',(1.35-e*.3).toFixed(3));
+      titleBox.classList.toggle('inv',e>.3);
+      img.style.setProperty('--dim',eo(seg(p,.5,.66)).toFixed(3));
+      var sp=eio(seg(p,.35,.62));
+      words.forEach(function(w,i){var side=(i<words.length/2)?-1:1;var k=Math.abs(i-(words.length-1)/2)+1;
+        w.style.transform='translate3d('+(side*sp*vw*.6*(.6+k*.15)).toFixed(0)+'px,'+(sp*(i%2?-1:1)*40).toFixed(0)+'px,0) rotate('+(side*sp*8).toFixed(1)+'deg)';
+        w.style.opacity=(1-sp).toFixed(3)});
+      var t=eo(seg(p,.55,.7));top.style.opacity=t;top.style.transform='translate3d(0,'+((1-t)*50).toFixed(0)+'px,0)';
+      vals.forEach(function(v,k){var q=eo(seg(p,.62+k*.06,.78+k*.06));v.style.opacity=q;v.style.transform='translate3d(0,'+((1-q)*70).toFixed(0)+'px,0)'});
+    }};
+  })();
+
+  /* 8 · MISSION — words ignite one by one */
+  (function(){
+    var q=document.querySelector('.ms-q'),ws=splitWords(q,'mw');
+    S.mission={run:function(p){
+      var lit=seg(p,.08,.8)*ws.length;
+      ws.forEach(function(w,i){
+        var e=clamp(lit-i);
+        w.classList.toggle('lit',e>=1);w.classList.toggle('hot',e>0&&e<1||(e>=1&&i>=lit-1.5&&lit<ws.length));
+        w.style.transform='translate3d(0,'+((1-eo(e))*28).toFixed(1)+'px,0) scale('+(.94+eo(e)*.06).toFixed(3)+')';
+      });
+      q.style.transform='scale('+(1+ei(seg(p,.88,1))*.5).toFixed(3)+')';q.style.opacity=(1-seg(p,.9,1)).toFixed(3);
+    }};
+  })();
+
+  /* 9 · REFERENCES — cards stack on top of each other */
+  (function(){
+    var cards=[].slice.call(document.querySelectorAll('.rf-card'));
+    S.refs={run:function(p){
+      var enters=cards.map(function(c,k){return k===0?1:eio(seg(p,.1+(k-1)*.38,.42+(k-1)*.38))});
+      cards.forEach(function(c,k){
+        var e=enters[k],next=enters[k+1]||0,after=enters[k+2]||0;
+        var y=(1-e)*vh*1.05,s=1-next*.07-after*.07,ty=-next*30-after*30;
+        c.style.transform='translate3d(0,'+(y+ty).toFixed(1)+'px,0) scale('+s.toFixed(3)+') rotateX('+((1-e)*-12).toFixed(1)+'deg)';
+        c.style.filter=next>0?'brightness('+(1-next*.55).toFixed(2)+')':'none';
+        c.querySelector('.ph').style.setProperty('--zs',(1.25-e*.25+next*.05).toFixed(3));
+      });
+    }};
+  })();
+
+  /* ---------- engine ---------- */
+  var scenes=[].slice.call(document.querySelectorAll('[data-scene]')).map(function(el){return {el:el,h:S[el.dataset.scene]}});
+  var named=[].slice.call(document.querySelectorAll('[data-name]'));
+  var sceneName=document.getElementById('sceneName'),sceneNo=document.getElementById('sceneNo'),hudTemp=document.getElementById('hudTemp');
+  var kontakt=document.getElementById('kontakt');
+  function measure(){
+    vw=innerWidth;vh=innerHeight;
+    scenes.forEach(function(s){if(s.h&&s.h.measure)s.h.measure()});
+    scenes.forEach(function(s){s.top=s.el.offsetTop;s.len=Math.max(1,s.el.offsetHeight-vh)});
+    named.forEach(function(n){n._top=n.offsetTop});
+  }
+  var sy=scrollY,prev=sy,vel=0,lastName='',lastT=performance.now();
+  window.__gp=0;window.__vel=0;
+  function frame(now){
+    var target=scrollY,dt=Math.min(.1,((now||performance.now())-lastT)/1000);lastT=now||performance.now();
+    sy+=(target-sy)*(1-Math.pow(.86,dt*60));if(Math.abs(target-sy)<.3)sy=target;
+    vel=sy-prev;prev=sy;window.__vel=vel;
+    root.style.setProperty('--v',clamp(vel*.35,-14,14).toFixed(2));
+    scenes.forEach(function(s){
+      if(!s.h)return;
+      var p=(sy-s.top)/s.len;
+      if(sy>s.top-vh*1.1&&sy<s.top+s.len+vh*1.1)s.h.run(clamp(p));
+    });
+    var H=document.documentElement.scrollHeight-vh,gp=H>0?clamp(sy/H):0;window.__gp=gp;
+    root.style.setProperty('--gp',gp.toFixed(4));
+    hudTemp.textContent=Math.round(20+gp*1430);
+    header.classList.toggle('scrolled',sy>40);
+    var idx=0;named.forEach(function(n,i){if(sy+vh*.5>=n._top)idx=i});
+    var nm=named[idx].dataset.name;if(nm!==lastName){lastName=nm;sceneName.textContent=nm;sceneNo.textContent=('0'+Math.min(9,idx+1)).slice(-2)}
+    var kr=kontakt.getBoundingClientRect();kontakt.style.setProperty('--cw',((1-eo(clamp((vh-kr.top)/(vh*.6))))*18).toFixed(1)+'%');
+    requestAnimationFrame(frame);
+  }
+  function boot(){measure();sy=prev=scrollY;requestAnimationFrame(frame)}
+  window.addEventListener('resize',function(){clearTimeout(window.__rz);window.__rz=setTimeout(measure,150)});
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(measure);
+  window.addEventListener('load',measure);
+  boot();
+
+  /* =========================================================
+     KILN — one continuous camera move down a rotary kiln that
+     spans the whole page; scroll speed spins it harder.
+     ========================================================= */
+  function staticKiln(){kiln(true)}
+  kiln(false);
+  function kiln(still){
+    var canvas=document.getElementById('kiln');
+    if(typeof THREE==='undefined')return;
+    var renderer;try{renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,powerPreference:'high-performance'})}catch(e){return}
+    var small=innerWidth<720;
+    renderer.setPixelRatio(Math.min(devicePixelRatio||1,small?1.4:1.6));
+    renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+    var scene=new THREE.Scene();scene.background=new THREE.Color(0x0c1118);scene.fog=new THREE.FogExp2(0x0c1118,.03);
+    var camera=new THREE.PerspectiveCamera(60,1,.1,260);
+    var R=4.2,PER=30,RINGS=small?90:130,D=1.02,ZEND=-RINGS*D;
+    var geo=new THREE.BoxGeometry(2*Math.PI*R/PER*.93,.62,D*.94);
+    var mat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.88,metalness:.04});
+    var U={uHeat:{value:1},uTime:{value:0},uCam:{value:0}};
+    mat.onBeforeCompile=function(sh){
+      sh.uniforms.uHeat=U.uHeat;sh.uniforms.uTime=U.uTime;sh.uniforms.uCam=U.uCam;
+      sh.vertexShader='varying vec3 vWP;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vec4 wpX = modelMatrix * instanceMatrix * vec4(transformed,1.0); vWP = wpX.xyz;');
+      sh.fragmentShader='uniform float uHeat;uniform float uTime;uniform float uCam;varying vec3 vWP;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>',
+        '#include <emissivemap_fragment>\n float ahead = clamp((uCam - vWP.z - 12.0)/40.0,0.0,1.0);\n'+
+        ' float flick = 0.85 + 0.15*sin(vWP.z*0.8 + uTime*3.1)*sin(atan(vWP.y,vWP.x)*5.0 - uTime*1.7);\n'+
+        ' float seam = smoothstep(0.35,0.5,abs(fract(vWP.z/1.02)-0.5));\n'+
+        ' totalEmissiveRadiance += vec3(1.0,0.33,0.07)*pow(ahead,1.8)*2.2*uHeat*flick + vec3(1.0,0.4,0.1)*seam*ahead*0.6*uHeat;\n');
+    };
+    var bricks=new THREE.InstancedMesh(geo,mat,PER*RINGS),dm=new THREE.Object3D(),col=new THREE.Color(),k=0,tones=[0x6b5a4c,0x5d4d41,0x7a6755,0x514338,0x685446];
+    for(var r=0;r<RINGS;r++){var off=(r%2)*.5;for(var s=0;s<PER;s++){var a=(s+off)/PER*Math.PI*2,rr=R+(Math.random()-.5)*.08;
+      dm.position.set(Math.cos(a)*rr,Math.sin(a)*rr,-r*D);dm.rotation.set((Math.random()-.5)*.03,(Math.random()-.5)*.03,a+Math.PI/2);dm.updateMatrix();
+      bricks.setMatrixAt(k,dm.matrix);col.setHex(tones[(Math.random()*tones.length)|0]);bricks.setColorAt(k,col);k++}}
+    var group=new THREE.Group();group.add(bricks);scene.add(group);
+    scene.add(new THREE.AmbientLight(0x2a3a52,.5));
+    var hot=new THREE.PointLight(0xff5a1a,9,60,1.4);scene.add(hot);
+    var mid=new THREE.PointLight(0xff8a40,2.6,30,1.6);scene.add(mid);
+    function rtex(stops,w){var c=document.createElement('canvas');c.width=c.height=w||256;var x=c.getContext('2d');var g=x.createRadialGradient(c.width/2,c.height/2,0,c.width/2,c.height/2,c.width/2);
+      stops.forEach(function(s){g.addColorStop(s[0],s[1])});x.fillStyle=g;x.fillRect(0,0,c.width,c.height);var t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t}
+    var glow=new THREE.Sprite(new THREE.SpriteMaterial({map:rtex([[0,'rgba(255,240,220,1)'],[.12,'rgba(255,190,120,.95)'],[.35,'rgba(240,100,30,.55)'],[.7,'rgba(180,50,10,.12)'],[1,'rgba(0,0,0,0)']]),blending:THREE.AdditiveBlending,depthWrite:false,fog:false,transparent:true}));
+    glow.scale.set(16,16,1);scene.add(glow);
+    var fc=document.createElement('canvas');fc.width=512;fc.height=32;(function(){var x=fc.getContext('2d'),g=x.createLinearGradient(0,0,512,0);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.5,'rgba(255,170,110,1)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,512,32);var v=x.createLinearGradient(0,0,0,32);v.addColorStop(0,'#000');v.addColorStop(.5,'rgba(0,0,0,0)');v.addColorStop(1,'#000');x.globalCompositeOperation='destination-out';x.fillStyle=v;x.fillRect(0,0,512,32)})();
+    var flare=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(fc),blending:THREE.AdditiveBlending,depthWrite:false,fog:false,transparent:true,opacity:.5}));
+    flare.scale.set(60,.9,1);scene.add(flare);
+    var N=small?350:800,pos=new Float32Array(N*3),vel=new Float32Array(N*3),cols=new Float32Array(N*3),camZ=6;
+    function spawn(i,any){var a=Math.random()*Math.PI*2,rad=Math.sqrt(Math.random())*R*.82;pos[i*3]=Math.cos(a)*rad;pos[i*3+1]=Math.sin(a)*rad;
+      pos[i*3+2]=camZ-(any?Math.random()*60:40+Math.random()*20);vel[i*3]=(Math.random()-.5)*.01;vel[i*3+1]=.004+Math.random()*.012;vel[i*3+2]=.05+Math.random()*.12;
+      var h=Math.random();cols[i*3]=1;cols[i*3+1]=.35+h*.45;cols[i*3+2]=.08+h*.2}
+    for(var i=0;i<N;i++)spawn(i,true);
+    var pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pos,3));pg.setAttribute('color',new THREE.BufferAttribute(cols,3));
+    var embers=new THREE.Points(pg,new THREE.PointsMaterial({size:small?.11:.09,map:rtex([[0,'rgba(255,255,255,1)'],[.3,'rgba(255,255,255,.6)'],[1,'rgba(255,255,255,0)']],64),vertexColors:true,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,fog:false}));
+    scene.add(embers);
+    function size(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<720?74:60;camera.updateProjectionMatrix()}
+    size();addEventListener('resize',size);
+    var mx=0,my=0,cx=0,cy=0,spin=0,time=0,last=performance.now();
+    addEventListener('pointermove',function(e){mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+    var travel=(-ZEND)-60;
+    function render(dt){
+      time+=dt;U.uTime.value=time;
+      var gp=window.__gp||0,v=window.__vel||0;
+      cx+=(mx-cx)*Math.min(1,dt*2.5);cy+=(my-cy)*Math.min(1,dt*2.5);
+      spin+=(Math.min(Math.abs(v)*.004,.25)-spin)*Math.min(1,dt*4);
+      group.rotation.z+=dt*(.06+spin*6)*(v<0?-1:1);
+      camZ=6-gp*travel;U.uCam.value=camZ;
+      camera.position.set(cx*1.4,-cy*1+Math.sin(time*.4)*.08,camZ);
+      camera.lookAt(cx*-2,cy*1.4,camZ-60);
+      camera.rotation.z+=clamp(v*.002,-.12,.12);
+      var heat=1+gp*.8+Math.min(Math.abs(v)*.02,.8)+Math.sin(time*2.3)*.05;U.uHeat.value=heat;
+      hot.position.set(0,0,camZ-50);mid.position.set(0,-1.2,camZ-24);hot.intensity=9*heat;
+      glow.position.set(0,0,camZ-56);flare.position.set(0,0,camZ-55);
+      var gs=16+Math.sin(time*1.7)*.6+Math.min(Math.abs(v)*.2,6);glow.scale.set(gs,gs,1);
+      flare.scale.x=60+Math.min(Math.abs(v)*2,60);flare.material.opacity=.4+Math.sin(time*1.3)*.08+Math.min(Math.abs(v)*.01,.4);
+      for(var i=0;i<N;i++){var j=i*3;pos[j]+=vel[j]+Math.sin(time*1.3+i)*.003;pos[j+1]+=vel[j+1];pos[j+2]+=vel[j+2]*dt*60+Math.max(0,v)*.02;
+        if(pos[j+2]>camZ+2||pos[j+2]<camZ-65||pos[j]*pos[j]+pos[j+1]*pos[j+1]>R*R*.9)spawn(i,false)}
+      pg.attributes.position.needsUpdate=true;
+      renderer.render(scene,camera);
+    }
+    if(still){render(.016);addEventListener('resize',function(){render(0)});return}
+    (function loop(now){var dt=Math.min(.05,(now-last)/1000);last=now;if(!document.hidden)render(dt);requestAnimationFrame(loop)})(performance.now());
+  }
+})();
+</script>
+</body>
+</html>
